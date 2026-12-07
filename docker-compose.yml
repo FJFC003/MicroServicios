@@ -1,0 +1,86 @@
+version: '3.8'
+
+services:
+  nginx-gateway:
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf
+    depends_on:
+      - svc-envios
+      - svc-notificaciones
+      - svc-rastreo
+    networks:
+      - microservices-net
+    
+  svc-envios:
+    build: ./svc-envios
+    ports:
+      - "8081:8081"
+    environment:
+      - REDIS_HOST=redis-cache
+      - DB-HOST=postgres
+      - DB_USER=postgres
+      - DB_PASSWORD=postgres
+    depends_on:
+      - redis-cache
+      - postgres
+    networks:
+      - microservices-net
+  
+  svc-notificaciones:
+    build: ./svc-notificaciones
+    ports:
+      - "8082:8082"
+    environment:
+      - REDIS_HOST=redis-cache
+      - DB-HOST=postgres
+      - DB_USER=postgres
+      - DB_PASSWORD=postgres
+    depends_on:
+      - redis-cache
+      - postgres
+    networks:
+      - microservices-net
+
+  svc-rastreo:
+    build: ./svc-rastreo
+    ports:
+      - "8083:8083"
+    environment:
+      - REDIS_HOST=redis-cache
+      - DB-HOST=postgres
+      - DB_USER=postgres
+      - DB_PASSWORD=postgres
+    depends_on:
+      - redis-cache
+      - postgres
+    networks:
+      - microservices-net
+
+  redis-cache:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    networks:
+      - microservices-net
+  
+  postgres:
+    image: postgres:16-alpine
+    ports:
+      - "5433:5432"
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - microservices-net
+
+networks:
+  microservices-net:
+    driver: bridge
+
+volumes:
+  postgres_data:
