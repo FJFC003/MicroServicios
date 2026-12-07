@@ -35,7 +35,7 @@ services:
       - "8082:8082"
     environment:
       - REDIS_HOST=redis-cache
-      - DB-HOST=postgres
+      - DB_HOST=postgres
       - DB_USER=postgres
       - DB_PASSWORD=postgres
     depends_on:
@@ -50,7 +50,7 @@ services:
       - "8083:8083"
     environment:
       - REDIS_HOST=redis-cache
-      - DB-HOST=postgres
+      - DB_HOST=postgres
       - DB_USER=postgres
       - DB_PASSWORD=postgres
     depends_on:
