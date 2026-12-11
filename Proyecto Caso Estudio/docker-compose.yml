@@ -71,6 +71,7 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: db_caso_estudio
     volumes:
       - postgres_data:/var/lib/postgresql/data
     networks:
