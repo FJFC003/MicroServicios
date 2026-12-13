@@ -12,8 +12,8 @@ public class MiembroRequest {
     private String email;
     @NotBlank(message = "type is required")
     private String tipoMiembro;
-    @NotBlank(message = "date is required")
+    @NotBlank(message = "Date is required")
     private String fechaRegistro;
-    private String prestamosActivo;
+    private Integer prestamosActivos;
 
 }

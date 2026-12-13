@@ -1,11 +1,11 @@
 package com.proyecto.svc_catalogo.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 @Data
 public class LibroRequest {
-
 
     @NotBlank(message = "El ISBN no puede estar vacío")
     private String isbn;
@@ -15,10 +15,13 @@ public class LibroRequest {
     private String autor;
     @NotBlank(message = "El género no puede estar vacío")
     private String genero;
-    @NotBlank(message = "El año de publicación no puede estar vacío")
+    @NotNull
     private Integer anioPublicacion;
-    private boolean disponible;
+    @NotNull
+    private Boolean disponible;
+    @NotNull
     private Integer copiasDisponibles;
-    private Integer copiastotales;
+    @NotNull
+    private Integer copiasTotales;
 
 }
