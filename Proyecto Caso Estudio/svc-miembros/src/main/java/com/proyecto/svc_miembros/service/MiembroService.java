@@ -40,7 +40,7 @@ public class MiembroService {
         miembro.setEmail(dto.getEmail());
         miembro.setTipoMiembro(dto.getTipoMiembro());
         miembro.setFechaRegistro(new Date().toString());
-        miembro.setPrestamosActivos(dto.getPrestamosActivos());
+        miembro.setPrestamosActivos(0);
 
         miembroRepository.save(miembro);
 
