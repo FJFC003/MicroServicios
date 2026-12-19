@@ -17,11 +17,8 @@ public class Prestamo {
     private String isbn;
     @Column(nullable = false)
     private String miembroId;
-    @Column(nullable = false)
     private String fechaPrestamo;
-    @Column(nullable = false)
     private String fechaDevolucionEstimada;
-    @Column(nullable = false)
     private String fechaDevolucionReal;
     private String estado;
 }

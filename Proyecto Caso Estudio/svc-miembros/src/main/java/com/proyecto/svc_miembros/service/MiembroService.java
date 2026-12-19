@@ -1,20 +1,20 @@
 package com.proyecto.svc_miembros.service;
 
-import java.time.Duration;
 import java.util.Date;
-import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import com.proyecto.svc_miembros.dto.MiembroRequest;
 import com.proyecto.svc_miembros.model.Miembro;
 import com.proyecto.svc_miembros.repository.MiembroRepository;
 
+import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
 @Service
@@ -24,46 +24,57 @@ public class MiembroService {
     private MiembroRepository miembroRepository;
 
     @Autowired
-    private StringRedisTemplate redisTemplate;
+    private StringRedisTemplate redis;
 
     @Autowired
     private ObjectMapper objectMapper;
 
-    public Miembro crearMiembro(MiembroRequest dto) {
+    public Map<String, Object> createMiempros(MiembroRequest dto){
+
+        String id = "Mie-" + UUID.randomUUID().toString();
+
         Miembro miembro = new Miembro();
-        miembro.setId("M" + String.format("%03d", miembroRepository.count() + 1));
+
+        miembro.setId(id);
         miembro.setNombre(dto.getNombre());
         miembro.setEmail(dto.getEmail());
         miembro.setTipoMiembro(dto.getTipoMiembro());
         miembro.setFechaRegistro(new Date().toString());
-        miembro.setPrestamosActivos(0);
-        return miembroRepository.save(miembro);
+        miembro.setPrestamosActivos(dto.getPrestamosActivos());
+
+        miembroRepository.save(miembro);
+
+        redis.delete("miembros:todos");
+
+        return Map.of("mensaje:", "miembros creados exitosamente!", "id:", id);
     }
 
-    public Map<String, Object> obtenerPorId(String id) {
-        String key = "miembro:" + id;
-        Map<String, Object> respuesta = new LinkedHashMap<>();
+        public Map<String, Object> retrieveMiembro(String id){
+            String cacheKey = "miembro:" + id;
+            String cached = redis.opsForValue().get(cacheKey);
 
-        String cached = redisTemplate.opsForValue().get(key);
-        if (cached != null) {
-            Miembro miembro = objectMapper.readValue(cached, Miembro.class);
-            respuesta.put("fuente", "CACHE Redis");
-            respuesta.put("datos", miembro);
-            return respuesta;
+            if (cached != null) {
+                try{
+                    Map<String, Object> requestFromCache = objectMapper.readValue(cached, new TypeReference<Map<String, Object>>(){});
+                    return Map.of("fuente: ", "Cache redis (~2m)", "datos: ", requestFromCache); 
+                }catch(Exception e){
+                    redis.delete((cacheKey));
+                }
+            }
+
+            Optional<Miembro> MiembroOpt = miembroRepository.findById(id);
+
+            if (MiembroOpt.isEmpty()){
+
+                return Map.of("error: ", "miembros no encontrados: "+ id);
+            }
+            Miembro miembro = MiembroOpt.get();
+
+            try{
+                String jsonMiembro = objectMapper.writeValueAsString(miembro);
+                redis.opsForValue().set(cacheKey, jsonMiembro, 60, TimeUnit.SECONDS);
+            }catch(Exception e) {}
+
+            return Map.of("fuente: ", "Base de datos POSTGRESQL", "datos: ", miembro);
         }
-
-        Miembro miembro = miembroRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Miembro no encontrado: " + id));
-
-        redisTemplate.opsForValue().set(
-                key,
-                objectMapper.writeValueAsString(miembro),
-                Duration.ofSeconds(120)
-        );
-
-        respuesta.put("fuente", "BASE DE DATOS");
-        respuesta.put("datos", miembro);
-        return respuesta;
-    }
 }
