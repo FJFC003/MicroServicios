@@ -71,7 +71,7 @@ public class LibroService {
             String jsonLibro = objectMapper.writeValueAsString(libro);
             redis.opsForValue().set(cacheKey, jsonLibro, 60, TimeUnit.SECONDS);
         }catch(Exception e){}
-        return Map.of("fuente: ", "BASE DE DATOS POSTGRESQL","Datos: ", libro);
+        return Map.of("fuente: ", "BASE DE DATOS POSTGRESQL","datos: ", libro);
     }
 
 }
