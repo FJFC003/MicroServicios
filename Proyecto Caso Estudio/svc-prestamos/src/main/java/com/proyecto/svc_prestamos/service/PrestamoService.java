@@ -33,6 +33,8 @@ public class PrestamoService {
         Prestamo prestamo = new Prestamo();
 
         prestamo.setId(id);
+        prestamo.setIsbn(dto.getIsbn());
+        prestamo.setMiembroId(dto.getMiembroId());
         prestamo.setFechaPrestamo(dto.getFechaPrestamo());
         prestamo.setFechaDevolucionReal(dto.getFechaDevolucionReal());
         prestamo.setFechaDevolucionEstimada(dto.getFechaDevolucionEstimada());
