@@ -72,7 +72,7 @@ public class MiembroService {
 
             try{
                 String jsonMiembro = objectMapper.writeValueAsString(miembro);
-                redis.opsForValue().set(cacheKey, jsonMiembro, 60, TimeUnit.SECONDS);
+                redis.opsForValue().set(cacheKey, jsonMiembro, 120, TimeUnit.SECONDS);
             }catch(Exception e) {}
 
             return Map.of("fuente: ", "Base de datos POSTGRESQL", "datos: ", miembro);
